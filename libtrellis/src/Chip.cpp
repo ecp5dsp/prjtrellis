@@ -255,26 +255,34 @@ shared_ptr<RoutingGraph> Chip::get_routing_graph_ecp5(bool include_lutperm_pips,
         if (tile->info.type == "MIB_DSP0") {
             Ecp5Bels::add_mult18(*rg, x, y, 0);
             Ecp5Bels::add_pradd18(*rg, x, y, 0);
-            for (bool high : {false, true})
+            for (bool high : {false, true}) {
                 Ecp5Bels::add_mult9(*rg, x, y, 0, high);
+                Ecp5Bels::add_pradd9(*rg, x, y, 0, high);
+            }
         }
         if (tile->info.type == "MIB_DSP1") {
             Ecp5Bels::add_mult18(*rg, x, y, 1);
             Ecp5Bels::add_pradd18(*rg, x, y, 1);
-            for (bool high : {false, true})
+            for (bool high : {false, true}) {
                 Ecp5Bels::add_mult9(*rg, x, y, 1, high);
+                Ecp5Bels::add_pradd9(*rg, x, y, 1, high);
+            }
         }
         if (tile->info.type == "MIB_DSP4") {
             Ecp5Bels::add_mult18(*rg, x, y, 4);
             Ecp5Bels::add_pradd18(*rg, x, y, 4);
-            for (bool high : {false, true})
+            for (bool high : {false, true}) {
                 Ecp5Bels::add_mult9(*rg, x, y, 4, high);
+                Ecp5Bels::add_pradd9(*rg, x, y, 4, high);
+            }
         }
         if (tile->info.type == "MIB_DSP5") {
             Ecp5Bels::add_mult18(*rg, x, y, 5);
             Ecp5Bels::add_pradd18(*rg, x, y, 5);
-            for (bool high : {false, true})
+            for (bool high : {false, true}) {
                 Ecp5Bels::add_mult9(*rg, x, y, 5, high);
+                Ecp5Bels::add_pradd9(*rg, x, y, 5, high);
+            }
         }
         if (tile->info.type == "MIB_DSP3") {
             Ecp5Bels::add_alu54b(*rg, x, y, 3);

@@ -26,6 +26,7 @@ void add_alu54b(RoutingGraph &graph, int x, int y, int z);
 void add_pradd18(RoutingGraph &graph, int x, int y, int z);
 void add_mult9(RoutingGraph &graph, int x, int y, int z, bool high);
 void add_alu24b(RoutingGraph &graph, int x, int y, int z, bool high);
+void add_pradd9(RoutingGraph &graph, int x, int y, int z, bool high);
 void add_pll(RoutingGraph &graph, std::string quad, int x, int y);
 void add_dcu(RoutingGraph &graph, int x, int y);
 void add_extref(RoutingGraph &graph, int x, int y);

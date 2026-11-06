@@ -502,6 +502,36 @@ void add_alu24b(RoutingGraph &graph, int x, int y, int z, bool high) {
     graph.add_bel(bel);
 }
 
+void add_pradd9(RoutingGraph &graph, int x, int y, int z, bool high) {
+    string name = string(high ? "PRADD9H_" : "PRADD9L_") + std::to_string(z);
+    string sfx = high ? "_PRADD18" : "_PRADD9";
+    int off = high ? 9 : 0;
+    RoutingBel bel;
+    bel.name = graph.ident(name);
+    bel.type = graph.ident("PRADD9A");
+    bel.loc.x = x;
+    bel.loc.y = y;
+    bel.z = (high ? 40 : 32) + z;
+    auto add_input = [&](const std::string &pin, const std::string &wire) {
+        graph.add_bel_input(bel, graph.ident(pin), x, y, graph.ident("J" + wire + sfx));
+    };
+    auto add_output = [&](const std::string &pin, const std::string &wire) {
+        graph.add_bel_output(bel, graph.ident(pin), x, y, graph.ident("J" + wire + sfx));
+    };
+    for (auto sig : {"CLK", "CE", "RST"})
+        for (int i = 0; i < 4; i++)
+            add_input(fmt(sig << i), fmt(sig << i));
+    add_input("SOURCEA", "SOURCEA");
+    add_input("OPPRE", "OPPRE");
+    for (auto port : {"PA", "PB", "C", "SRIA", "SRIB"})
+        for (int i = 0; i < 9; i++)
+            add_input(fmt(port << i), fmt(port << (i + off)));
+    for (auto port : {"PO", "SROA", "SROB"})
+        for (int i = 0; i < 9; i++)
+            add_output(fmt(port << i), fmt(port << (i + off)));
+    graph.add_bel(bel);
+}
+
 void add_pll(RoutingGraph &graph, std::string quad, int x, int y) {
     string name = string("EHXPLL_") + (quad);
     RoutingBel bel;
