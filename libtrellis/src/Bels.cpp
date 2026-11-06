@@ -469,6 +469,39 @@ void add_mult9(RoutingGraph &graph, int x, int y, int z, bool high) {
     graph.add_bel(bel);
 }
 
+void add_alu24b(RoutingGraph &graph, int x, int y, int z, bool high) {
+    string name = string("ALU24_") + std::to_string(z);
+    string sfx = high ? "_ALU54" : "_ALU24";
+    RoutingBel bel;
+    bel.name = graph.ident(name);
+    bel.type = graph.ident("ALU24B");
+    bel.loc.x = x;
+    bel.loc.y = y;
+    bel.z = (high ? 24 : 16) + z;
+    auto add_input = [&](const std::string &pin, const std::string &wire) {
+        graph.add_bel_input(bel, graph.ident(pin), x, y, graph.ident("J" + wire + sfx));
+    };
+    auto add_output = [&](const std::string &pin, const std::string &wire) {
+        graph.add_bel_output(bel, graph.ident(pin), x, y, graph.ident("J" + wire + sfx));
+    };
+    for (auto sig : {"CLK", "CE", "RST"})
+        for (int i = 0; i < 4; i++)
+            add_input(fmt(sig << i), fmt(sig << i));
+    add_input("SIGNEDIA", "SIGNEDIA");
+    add_input("SIGNEDIB", "SIGNEDIB");
+    add_input("OPADDNSUB", "OP7");
+    for (auto port : {"MA", "MB"})
+        for (int i = 0; i < 18; i++)
+            add_input(fmt(port << i), fmt(port << (i + (high ? 18 : 0))));
+    for (auto port : {"CIN", "CFB"})
+        for (int i = 0; i < 24; i++)
+            add_input(fmt(port << i), fmt(port << (i + (high ? 28 : 0))));
+    for (auto port : {"R", "CO"})
+        for (int i = 0; i < 24; i++)
+            add_output(fmt(port << i), fmt(port << (i + (high ? 28 : 0))));
+    graph.add_bel(bel);
+}
+
 void add_pll(RoutingGraph &graph, std::string quad, int x, int y) {
     string name = string("EHXPLL_") + (quad);
     RoutingBel bel;
