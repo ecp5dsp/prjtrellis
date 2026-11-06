@@ -1,7 +1,7 @@
 import dbcopy
 import pytrellis
 
-DSP_PREFIXES = ("MULT18_", "ALU54_", "DSP_")
+DSP_PREFIXES = ("MULT18_", "ALU54_", "PRADD", "DSP_")
 
 
 def main():

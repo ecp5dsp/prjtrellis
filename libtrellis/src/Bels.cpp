@@ -407,6 +407,34 @@ void add_alu54b(RoutingGraph &graph, int x, int y, int z) {
     graph.add_bel(bel);
 }
 
+void add_pradd18(RoutingGraph &graph, int x, int y, int z) {
+    string name = string("PRADD18_") + std::to_string(z);
+    RoutingBel bel;
+    bel.name = graph.ident(name);
+    bel.type = graph.ident("PRADD18A");
+    bel.loc.x = x;
+    bel.loc.y = y;
+    bel.z = z + 8;
+    auto add_input = [&](const std::string &pin) {
+        graph.add_bel_input(bel, graph.ident(pin), x, y, graph.ident(fmt("J" << pin << "_PRADD18")));
+    };
+    auto add_output = [&](const std::string &pin) {
+        graph.add_bel_output(bel, graph.ident(pin), x, y, graph.ident(fmt("J" << pin << "_PRADD18")));
+    };
+    for (auto sig : {"CLK", "CE", "RST"})
+        for (int i = 0; i < 4; i++)
+            add_input(fmt(sig << i));
+    add_input("SOURCEA");
+    add_input("OPPRE");
+    for (auto port : {"PA", "PB", "C", "SRIA", "SRIB"})
+        for (int i = 0; i < 18; i++)
+            add_input(fmt(port << i));
+    for (auto port : {"PO", "SROA", "SROB"})
+        for (int i = 0; i < 18; i++)
+            add_output(fmt(port << i));
+    graph.add_bel(bel);
+}
+
 void add_pll(RoutingGraph &graph, std::string quad, int x, int y) {
     string name = string("EHXPLL_") + (quad);
     RoutingBel bel;

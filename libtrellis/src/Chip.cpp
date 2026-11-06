@@ -252,14 +252,22 @@ shared_ptr<RoutingGraph> Chip::get_routing_graph_ecp5(bool include_lutperm_pips,
         if (tile->info.type == "MIB_EBR6")
             Ecp5Bels::add_bram(*rg, x, y, 3);
         // DSP Bels
-        if (tile->info.type == "MIB_DSP0")
+        if (tile->info.type == "MIB_DSP0") {
             Ecp5Bels::add_mult18(*rg, x, y, 0);
-        if (tile->info.type == "MIB_DSP1")
+            Ecp5Bels::add_pradd18(*rg, x, y, 0);
+        }
+        if (tile->info.type == "MIB_DSP1") {
             Ecp5Bels::add_mult18(*rg, x, y, 1);
-        if (tile->info.type == "MIB_DSP4")
+            Ecp5Bels::add_pradd18(*rg, x, y, 1);
+        }
+        if (tile->info.type == "MIB_DSP4") {
             Ecp5Bels::add_mult18(*rg, x, y, 4);
-        if (tile->info.type == "MIB_DSP5")
+            Ecp5Bels::add_pradd18(*rg, x, y, 4);
+        }
+        if (tile->info.type == "MIB_DSP5") {
             Ecp5Bels::add_mult18(*rg, x, y, 5);
+            Ecp5Bels::add_pradd18(*rg, x, y, 5);
+        }
         if (tile->info.type == "MIB_DSP3")
             Ecp5Bels::add_alu54b(*rg, x, y, 3);
         if (tile->info.type == "MIB_DSP7")
