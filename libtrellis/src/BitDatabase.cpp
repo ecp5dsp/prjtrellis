@@ -731,6 +731,20 @@ void TileBitDatabase::remove_fixed_sink(const string &sink)
     fixed_conns.erase(sink);
 }
 
+void TileBitDatabase::remove_mux_arc(const string &sink, const string &source)
+{
+#ifndef NO_THREADS
+    boost::lock_guard<boost::shared_mutex> guard(db_mutex);
+#endif
+    dirty = true;
+    auto found = muxes.find(sink);
+    if (found == muxes.end())
+        return;
+    found->second.arcs.erase(source);
+    if (found->second.arcs.empty())
+        muxes.erase(found);
+}
+
 void TileBitDatabase::remove_setting_enum(const string &enum_name)
 {
 #ifndef NO_THREADS

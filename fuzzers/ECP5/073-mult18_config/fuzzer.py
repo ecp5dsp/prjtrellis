@@ -65,8 +65,10 @@ def main():
         rsts = ["RST0", "RST1", "RST2", "RST3"]
         for reg in regs:
             nonrouting.fuzz_enum_setting(cfg, "{}.REG_{}_CLK".format(mult, reg), clks,
-                                         lambda x: get_substs(settings={"REG_{}_CLK".format(reg): x}), empty_bitfile,
-                                         False)
+                                         lambda x: get_substs(settings={"REG_{}_CLK".format(reg): x,
+                                                                        "REG_{}_CE".format(reg): "CE3",
+                                                                        "REG_{}_RST".format(reg): "RST3"}),
+                                         empty_bitfile, False)
             nonrouting.fuzz_enum_setting(cfg, "{}.REG_{}_CE".format(mult, reg), cens,
                                          lambda x: get_substs(settings={"REG_{}_CE".format(reg): x}), empty_bitfile,
                                          False)

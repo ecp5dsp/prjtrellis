@@ -17,4 +17,21 @@ design top
    ${comment}    }
    ${comment}    site ${loc};
    ${comment} }
+
+   comp MULT0
+   {
+      logical {
+         cellmodel-name MULT18;
+         program "MODE:MULT18X18D ";
+      }
+      site ${mult0_loc};
+   }
+   comp MULT1
+   {
+      logical {
+         cellmodel-name MULT18;
+         program "MODE:MULT18X18D ";
+      }
+      site ${mult1_loc};
+   }
 }

@@ -316,6 +316,7 @@ public:
     void add_fixed_conn(const FixedConnection &conn);
 
     void remove_fixed_sink(const string &sink);
+    void remove_mux_arc(const string &sink, const string &source);
     void remove_setting_enum(const string &enum_name);
     void remove_setting_word(const string &word_name);
 

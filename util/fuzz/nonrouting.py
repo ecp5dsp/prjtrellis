@@ -56,7 +56,7 @@ def fuzz_word_setting(config, name, length, get_ncl_substs, empty_bitfile=None):
 
 
 def fuzz_enum_setting(config, name, values, get_ncl_substs, empty_bitfile=None, include_zeros=True, ignore_cover=None,
-                      opt_pref=None, ignore_bits=None):
+                      opt_pref=None, ignore_bits=None, skip_empty=False):
     """
     Fuzz a setting with multiple possible values
 
@@ -151,5 +151,7 @@ def fuzz_enum_setting(config, name, values, get_ncl_substs, empty_bitfile=None, 
             esb.options[val] = bg
             if none_chip is not None and bg.match(none_chip.tiles[tile].cram):
                 esb.defval = val
+        if skip_empty and all(len(esb.options[val].bits) == 0 for val in values):
+            continue
         tile_dbs[tile].add_setting_enum(esb)
         tile_dbs[tile].save()

@@ -16,10 +16,10 @@ dsp_tiles = [
 ]
 
 jobs = [
-    ("ALU54_R13C7", "ALU54_3", FuzzConfig(job="ALU54_3", family="ECP5", device="LFE5U-25F", ncl="empty.ncl",
-                                          tiles=dsp_tiles)),
-    ("ALU54_R13C11", "ALU54_7", FuzzConfig(job="ALU54_7", family="ECP5", device="LFE5U-25F", ncl="empty.ncl",
-                                          tiles=dsp_tiles)),
+    ("ALU54_R13C7", ("MULT18_R13C4", "MULT18_R13C5"), "ALU54_3",
+     FuzzConfig(job="ALU54_3", family="ECP5", device="LFE5U-25F", ncl="empty.ncl", tiles=dsp_tiles)),
+    ("ALU54_R13C11", ("MULT18_R13C8", "MULT18_R13C9"), "ALU54_7",
+     FuzzConfig(job="ALU54_7", family="ECP5", device="LFE5U-25F", ncl="empty.ncl", tiles=dsp_tiles)),
 ]
 
 
@@ -41,9 +41,9 @@ def main():
             else:
                 comment = ""
             return dict(loc=loc, mode=mode, settings=",".join(["{}={}".format(k, v) for k, v in settings.items()]),
-                        comment=comment)
+                        comment=comment, mult0_loc=mult_locs[0], mult1_loc=mult_locs[1])
 
-        loc, mult, cfg = job
+        loc, mult_locs, mult, cfg = job
         cfg.setup()
         empty_bitfile = cfg.build_design(cfg.ncl, {})
         cfg.ncl = "dspconfig.ncl"
@@ -59,10 +59,12 @@ def main():
         cens = ["CE0", "CE1", "CE2", "CE3"]
         rsts = ["RST0", "RST1", "RST2", "RST3"]
         for reg in regs:
+            clk_settings = lambda x, reg=reg: dict({"REG_{}_CLK".format(reg): x}, **(
+                {} if reg.startswith("OPCODEOP1") else {"REG_{}_CE".format(reg): "CE3", "REG_{}_RST".format(reg): "RST3"}))
             nonrouting.fuzz_enum_setting(cfg, "{}.REG_{}_CLK".format(mult, reg), clks,
-                                         lambda x: get_substs(settings={"REG_{}_CLK".format(reg): x}), empty_bitfile,
+                                         lambda x: get_substs(settings=clk_settings(x)), empty_bitfile,
                                          False)
-            if not reg.startswith("OPCODEOP1"):
+            if not reg.startswith("OPCODEOP1") and reg not in ("INPUTC0", "INPUTC1", "OUTPUT0", "OUTPUT1", "FLAG"):
                 nonrouting.fuzz_enum_setting(cfg, "{}.REG_{}_CE".format(mult, reg), cens,
                                              lambda x: get_substs(settings={"REG_{}_CE".format(reg): x}), empty_bitfile,
                                              False)
