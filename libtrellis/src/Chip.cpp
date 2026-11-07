@@ -137,6 +137,18 @@ shared_ptr<RoutingGraph> Chip::get_routing_graph(bool include_lutperm_pips, bool
 shared_ptr<RoutingGraph> Chip::get_routing_graph_ecp5(bool include_lutperm_pips, bool split_slice_mode, bool include_const_pips)
 {
     shared_ptr<RoutingGraph> rg(new RoutingGraph(*this));
+    auto has_tile = [&](int row, int col, const string &type) {
+        for (const auto &t : get_tiles_by_position(row, col))
+            if (t->info.type == type)
+                return true;
+        return false;
+    };
+    auto is_dsp_wire = [](const string &name) {
+        for (const string sfx : {"_MULT18", "_MULT9", "_ALU54", "_ALU24", "_PRADD18", "_PRADD9"})
+            if (name.size() > sfx.size() && name.compare(name.size() - sfx.size(), sfx.size(), sfx) == 0)
+                return true;
+        return false;
+    };
     //cout << "Building routing graph" << endl;
     for (auto tile_entry : tiles) {
         shared_ptr<Tile> tile = tile_entry.second;
@@ -145,6 +157,25 @@ shared_ptr<RoutingGraph> Chip::get_routing_graph_ecp5(bool include_lutperm_pips,
         bitdb->add_routing(tile->info, *rg);
         int x = tile->col;
         int y = tile->row;
+        if (tile->info.type == "DUMMY_TILE_6" && has_tile(y, x - 1, "MIB_DSP8") && has_tile(y, x + 2, "MIB_DSP0")) {
+            shared_ptr<TileBitDatabase> gapdb = get_tile_bitdata(TileLocator{info.family, info.name, "DSP_CMUX_UL"});
+            Location loc(x, y);
+            for (const auto &fc : gapdb->get_fixed_conns()) {
+                if (!is_dsp_wire(fc.source) || !is_dsp_wire(fc.sink))
+                    continue;
+                RoutingId sink = rg->globalise_net(y, x, fc.sink);
+                RoutingId src = rg->globalise_net(y, x, fc.source);
+                if (sink == RoutingId() || src == RoutingId())
+                    continue;
+                RoutingArc rarc;
+                rarc.id = rg->ident(fc.source + "=>" + fc.sink);
+                rarc.source = src;
+                rarc.sink = sink;
+                rarc.tiletype = rg->ident(tile->info.type);
+                rarc.configurable = false;
+                rg->add_arc(loc, rarc);
+            }
+        }
         // SLICE Bels
         if (tile->info.type == "PLC2") {
             for (int z = 0; z < 4; z++) {
